@@ -1,0 +1,4 @@
+polls.vitormariano.dev.br {
+    encode gzip
+    reverse_proxy polls-app:80
+}

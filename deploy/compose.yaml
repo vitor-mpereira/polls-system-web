@@ -1,0 +1,52 @@
+name: polls
+
+services:
+  polls-app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://polls.vitormariano.dev.br
+      APP_KEY: ${APP_KEY:?Informe APP_KEY no arquivo deploy/.env}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_DATABASE: polls
+      DB_USERNAME: polls
+      DB_PASSWORD: ${DB_PASSWORD:?Informe DB_PASSWORD no arquivo deploy/.env}
+      SESSION_DRIVER: database
+      SESSION_SECURE_COOKIE: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [proxy, database]
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: polls
+      MYSQL_USER: polls
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Informe DB_PASSWORD no arquivo deploy/.env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Informe MYSQL_ROOT_PASSWORD no arquivo deploy/.env}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks: [database]
+
+networks:
+  proxy:
+    external: true
+    name: kanban_web
+  database:
+    internal: true
+
+volumes:
+  mysql_data:
