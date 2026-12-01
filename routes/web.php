@@ -9,7 +9,7 @@ Auth::routes();
 Route::get('/', [PollController::class, 'index'])->name('polls.index');
 Route::get('/polls/{poll}', [PollController::class, 'show'])->name('polls.show');
 Route::post('/polls/vote', [PollVoteController::class, 'store'])->name('polls.vote');
-Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->middleware('auth')->name('polls.destroy');
+Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->middleware(['auth', 'admin'])->name('polls.destroy');
 
 // Rotas Administrativas
 Route::middleware(['auth', 'admin'])

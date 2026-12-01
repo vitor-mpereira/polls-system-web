@@ -5,14 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\PollVote;
 use App\Models\PollAnswer;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PollVoteController extends Controller
 {
     public function store(Request $request)
     {
         $request->validate([
-            'poll_id' => 'required|exists:polls,id',
-            'answer_id' => 'required|exists:poll_answers,id',
+            'poll_id' => ['required', 'integer', 'exists:polls,id'],
+            'answer_id' => ['required', 'integer', Rule::exists('poll_answers', 'id')
+                ->where('poll_id', $request->integer('poll_id'))],
         ]);
 
         $identifier = auth()->check() ? auth()->id() : $request->ip();

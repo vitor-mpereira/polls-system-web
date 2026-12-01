@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Poll;
 use App\Models\PollAnswer;
+use App\Models\PollVote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -46,10 +47,13 @@ class PollController extends Controller
         return redirect()->route('admin.dashboard')->with('success', 'Enquete criada com sucesso!');
     }
 
-    public function show(Poll $poll)
+    public function show(Request $request, Poll $poll)
     {
-        $poll->load('answers');
-        return view('polls.show', compact('poll'));
+        $poll->load('answers')->calculateVotes();
+        $identifier = $request->user()?->id ?? $request->ip();
+        $hasVoted = PollVote::verifyAlreadyVoted($identifier, $poll->id);
+
+        return view('polls.show', compact('poll', 'hasVoted'));
     }
 
     public function destroy(Poll $poll)

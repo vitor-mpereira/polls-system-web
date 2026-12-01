@@ -1,49 +1,45 @@
 @extends('layouts.app')
 
+@section('title', 'Votação')
+
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h3 class="card-title fw-semibold mb-4 text-primary d-flex align-items-center gap-2 flex-wrap">
-                        {{ $poll->question }}
-                        @if($poll->is_verified)
-                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fs-6" style="font-size: 0.8rem;">
-                                🌟 Verificada
-                            </span>
-                        @endif
-                    </h3>
+    <div class="narrow stack">
+        <div><a class="text-link" href="{{ route('polls.index') }}">Todas as enquetes</a></div>
+        <header>
+            @if ($poll->is_verified)<p class="status">Enquete verificada</p>@endif
+            <h1>{{ $poll->question }}</h1>
+        </header>
 
-                    <form action="{{ route('polls.vote') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="poll_id" value="{{ $poll->id }}">
-
-                        @foreach($poll->answers as $answer)
-                            <div class="form-check mb-2">
-                                <input 
-                                    class="form-check-input" 
-                                    type="radio" 
-                                    name="answer_id" 
-                                    value="{{ $answer->id }}" 
-                                    id="answer_{{ $answer->id }}" 
-                                    required
-                                >
-                                <label class="form-check-label" for="answer_{{ $answer->id }}">
-                                    {{ $answer->answer }} 
-                                    <span class="text-muted">({{ $answer->votes }} voto{{ $answer->votes !== 1 ? 's' : '' }})</span>
-                                </label>
-                            </div>
+        @if ($hasVoted)
+            @unless (session('success'))
+                <p class="panel muted">Você já votou nesta enquete. Veja o resultado abaixo.</p>
+            @endunless
+        @else
+            <form class="panel form-stack" action="{{ route('polls.vote') }}" method="POST">
+                @csrf
+                <input type="hidden" name="poll_id" value="{{ $poll->id }}">
+                <fieldset class="fieldset" @error('answer_id') aria-describedby="vote-error" @enderror>
+                    <legend>Escolha uma opção</legend>
+                    <div class="options">
+                        @foreach ($poll->answers as $answer)
+                            <label class="option">
+                                <input type="radio" name="answer_id" value="{{ $answer->id }}" @checked(old('answer_id') == $answer->id) required>
+                                <span>{{ $answer->answer }}</span>
+                            </label>
                         @endforeach
+                    </div>
+                </fieldset>
+                @error('answer_id')<p id="vote-error" class="error-text" role="alert">{{ $message }}</p>@enderror
+                <div><button class="button button-primary" type="submit">Registrar voto</button></div>
+            </form>
+        @endif
 
-                        <div class="d-flex justify-content-between align-items-center mt-4">
-                            <button type="submit" class="btn btn-success px-4">
-                                Votar
-                            </button>
-                            <a href="{{ route('polls.index') }}" class="btn btn-outline-secondary">← Voltar</a>
-                        </div>
-                    </form>
-                </div>
+        <section class="panel stack" aria-labelledby="results-title">
+            <div class="result-heading">
+                <h2 id="results-title">Resultado</h2>
+                <span class="muted number">{{ $poll->answers_count }} {{ $poll->answers_count === 1 ? 'voto' : 'votos' }}</span>
             </div>
-        </div>
+            @include('polls.results', ['answers' => $poll->answers])
+        </section>
     </div>
 @endsection

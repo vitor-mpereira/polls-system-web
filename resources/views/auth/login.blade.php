@@ -1,38 +1,31 @@
-@extends('layouts.app') {{-- Supondo que esse seja o layout que você colou --}}
+@extends('layouts.app')
+
+@section('title', 'Entrar')
 
 @section('content')
-<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
-    <div class="card shadow-sm p-4" style="width: 100%; max-width: 400px;">
-        <img src="{{ asset('favicon.png') }}" alt="" class="mb-4 mx-auto" style="width: 50px;">
-        <h4 class="mb-4 text-center fw-bold">Login - Painel Admin</h4>
-
-        @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                <li class="small">{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-        @endif
-
-        <form method="POST" action="{{ route('login') }}">
+    <section class="panel login" aria-labelledby="login-title">
+        <header>
+            <h1 id="login-title">Entrar</h1>
+            <p class="muted">Acesse sua conta para gerenciar enquetes.</p>
+        </header>
+        <form class="form-stack" method="POST" action="{{ route('login') }}">
             @csrf
-
-            <div class="mb-3">
-                <label for="email" class="form-label">E-mail</label>
-                <input type="email" name="email" id="email" class="form-control" required autofocus>
-            </div>
-
-            <div class="mb-3">
-                <label for="password" class="form-label">Senha</label>
-                <input type="password" name="password" id="password" class="form-control" required>
-            </div>
-
-            <div class="d-grid">
-                <button type="submit" class="btn btn-primary">Entrar</button>
+            <label class="field" for="email">
+                E-mail
+                <input id="email" class="control" name="email" type="email" value="{{ old('email') }}" autocomplete="username" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror required>
+            </label>
+            @error('email')<p id="email-error" class="error-text" role="alert">{{ $message }}</p>@enderror
+            <label class="field" for="password">
+                Senha
+                <input id="password" class="control" name="password" type="password" autocomplete="current-password" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror required>
+            </label>
+            @error('password')<p id="password-error" class="error-text" role="alert">{{ $message }}</p>@enderror
+            <div class="actions">
+                <button type="submit" class="button button-primary">Entrar</button>
+                @if (Route::has('password.request'))
+                    <a class="text-link small" href="{{ route('password.request') }}">Esqueci minha senha</a>
+                @endif
             </div>
         </form>
-    </div>
-</div>
+    </section>
 @endsection

@@ -1,53 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-    <title>Sistema de enquetes</title>
-    <link rel="icon" href="/favicon.png" type="image/x-icon">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Enquetes') · Sistema de Enquetes</title>
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
+    @if (request()->routeIs('register', 'password.*', 'verification.*'))
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    @endif
+    <link rel="stylesheet" href="{{ asset('polls.css') }}">
 </head>
-
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom mb-4 shadow-sm py-3">
-        <div class="container">
-            <a class="navbar-brand fw-bold text-primary d-flex align-items-center" href="{{ route('polls.index') }}">
-                <span class="fs-4 me-2">📊</span> Enquetes
+<body>
+    <a class="skip button" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a class="brand" href="{{ route('polls.index') }}">
+                <span class="brand-mark" aria-hidden="true"></span>
+                Sistema de Enquetes
             </a>
-            <div class="ms-auto d-flex align-items-center gap-3">
-                @guest
-                <a class="btn btn-outline-primary btn-sm px-3 rounded-pill" href="{{ route('login') }}">Painel Admin</a>
-                @endguest
-
+            <nav class="nav-actions" aria-label="Menu principal">
                 @auth
-                @if(auth()->user()->isAdmin())
-                <a class="btn btn-outline-dark btn-sm px-3 rounded-pill fw-medium" href="{{ route('admin.dashboard') }}">
-                    Painel Admin 🛡️
-                </a>
-                @endif
-                <span class="text-muted fs-7">Olá, <strong>{{ auth()->user()->name }}</strong></span>
-                <form method="POST" action="{{ route('logout') }}" class="m-0">
-                    @csrf
-                    <button type="submit" class="btn btn-link text-danger text-decoration-none btn-sm p-0">
-                        Sair
-                    </button>
-                </form>
+                    @if (auth()->user()->isAdmin())
+                        <a class="button button-quiet" href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.*')) aria-current="page" @endif>Painel</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="button button-quiet">Sair</button>
+                    </form>
+                @else
+                    <a class="button" href="{{ route('login') }}" @if(request()->routeIs('login')) aria-current="page" @endif>Entrar</a>
                 @endauth
-            </div>
+            </nav>
         </div>
-    </nav>
+    </header>
 
-    <div class="container">
-        @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+    <main id="conteudo" class="wrap main" tabindex="-1">
+        @if (session('success'))
+            <p class="notice" role="status">{{ session('success') }}</p>
         @endif
-        @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
+        @if (session('error'))
+            <p class="notice notice-error" role="alert">{{ session('error') }}</p>
         @endif
-
         @yield('content')
-    </div>
-</body>
+    </main>
 
+    <footer class="footer"><div class="wrap"><a class="text-link" href="{{ route('polls.index') }}">Enquetes públicas</a></div></footer>
+    @stack('scripts')
+</body>
 </html>
